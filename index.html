@@ -257,8 +257,12 @@
     poznamka:"Poznámka"
   };
   // Kontaktní e-mail pro tzv. "polite pool" CrossRef (nepovinné, ale doporučené).
-  // Vyplňte svůj pracovní e-mail, např. "tojsemja@tojemujemail.cz".
+  // Vyplňte svůj pracovní e-mail
   var CONTACT_EMAIL = "";
+
+  var MAX_RETRIES    = 4;     // počet pokusů při selhání dotazu
+  var RETRY_BASE_MS  = 800;   // základ pro exponenciální čekání mezi pokusy
+  var PAGE_DELAY_MS  = 250;   // pauza mezi stránkami, ať CrossRef nezahltíme
 
   var ROWS_PER_PAGE = 100;     // velikost stránky CrossRef cursoru
   var MAX_RECORDS   = 2000;    // pojistka proti běhu naprázdno
@@ -365,11 +369,7 @@
         + "&cursor=" + encodeURIComponent(cursor)
         + (CONTACT_EMAIL ? "&mailto=" + encodeURIComponent(CONTACT_EMAIL) : "");
 
-      return fetch(url, { headers:{ "Accept":"application/json" } })
-        .then(function(r){
-          if(!r.ok){ throw new Error("HTTP " + r.status); }
-          return r.json();
-        })
+      return fetchJson(url)
         .then(function(data){
           var msg = (data && data.message) || {};
           var items = msg.items || [];
@@ -378,10 +378,31 @@
 
           cursor = msg["next-cursor"];
           var more = items.length > 0 && cursor && collected.length < MAX_RECORDS;
-          return more ? step() : collected;
+          if(!more){ return collected; }
+          return delay(PAGE_DELAY_MS).then(step);
         });
     }
     return step();
+  }
+
+  // pauza
+  function delay(ms){
+    return new Promise(function(resolve){ setTimeout(resolve, ms); });
+  }
+
+  // fetch s opakováním a exponenciálním čekáním (síťový výpadek, 429, 5xx)
+  function fetchJson(url, attempt){
+    attempt = attempt || 1;
+    return fetch(url, { headers:{ "Accept":"application/json" } })
+      .then(function(r){
+        if(!r.ok){ throw new Error("HTTP " + r.status); }
+        return r.json();
+      })
+      .catch(function(err){
+        if(attempt >= MAX_RETRIES){ throw err; }
+        return delay(RETRY_BASE_MS * Math.pow(2, attempt - 1))
+                 .then(function(){ return fetchJson(url, attempt + 1); });
+      });
   }
 
   // --------------------------- render ------------------------
