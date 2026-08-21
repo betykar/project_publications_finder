@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Výstupy projektu – CrossRef</title>
+<style>
+  html,body{margin:0;padding:24px 16px;background:#fff;}
+</style>
+</head>
+<body>
+
+<div id="muni-vp">
+  <style>
+    /* ---- font (volitelný; fallback je systémový mono/grotesk) ---- */
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap');
+
+    #muni-vp{
+      --ink:#000;
+      --paper:#fff;
+      --muted:#6b6b6b;
+      --hair:#000;
+      --zebra:#f4f4f4;
+      --hover:#ededed;
+      --mono:'IBM Plex Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;
+      --sans:'Inter','Helvetica Neue',Arial,sans-serif;
+
+      all:initial;                /* izolace od stylů hostitele */
+      display:block;
+      box-sizing:border-box;
+      font-family:var(--sans);
+      color:var(--ink);
+      background:var(--paper);
+      line-height:1.45;
+      -webkit-font-smoothing:antialiased;
+      border:1px solid var(--ink);
+      max-width:1100px;
+      margin:0 auto;
+    }
+    #muni-vp *,#muni-vp *::before,#muni-vp *::after{box-sizing:border-box;}
+
+    /* -------------------------- header -------------------------- */
+    #muni-vp .mvp-head{
+      display:flex;align-items:stretch;
+      border-bottom:1px solid var(--ink);
+    }
+    #muni-vp .mvp-titlebox{
+      display:flex;flex-direction:column;justify-content:center;
+      padding:14px 22px;gap:3px;
+    }
+    #muni-vp .mvp-eyebrow{
+      font-family:var(--mono);font-size:11px;font-weight:500;
+      letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+    }
+    #muni-vp .mvp-title{
+      font-family:var(--mono);font-size:18px;font-weight:700;
+      letter-spacing:.04em;text-transform:uppercase;
+    }
+
+    /* --------------------------- intro -------------------------- */
+    #muni-vp .mvp-intro{
+      padding:18px 24px;border-bottom:1px solid var(--ink);
+      font-size:14px;color:var(--ink);max-width:760px;
+    }
+    #muni-vp .mvp-intro b{font-weight:600;}
+
+    /* --------------------------- form --------------------------- */
+    #muni-vp .mvp-form{
+      display:flex;flex-wrap:wrap;align-items:flex-end;gap:0;
+      border-bottom:1px solid var(--ink);
+    }
+    #muni-vp .mvp-field{
+      flex:1 1 320px;display:flex;flex-direction:column;
+      padding:16px 24px;
+    }
+    #muni-vp .mvp-label{
+      font-family:var(--mono);font-size:11px;font-weight:600;
+      letter-spacing:.18em;text-transform:uppercase;
+      margin-bottom:8px;color:var(--ink);
+    }
+    #muni-vp input[type="text"]{
+      font-family:var(--mono);font-size:16px;letter-spacing:.06em;
+      color:var(--ink);background:var(--paper);
+      border:1px solid var(--ink);border-radius:0;
+      padding:11px 12px;width:100%;
+      text-transform:uppercase;
+    }
+    #muni-vp input[type="text"]::placeholder{color:var(--muted);text-transform:none;letter-spacing:0;}
+    #muni-vp input[type="text"]:focus{outline:2px solid var(--ink);outline-offset:1px;}
+
+    #muni-vp .mvp-submit{
+      align-self:stretch;border:0;border-left:1px solid var(--ink);
+      background:var(--ink);color:var(--paper);
+      font-family:var(--mono);font-size:14px;font-weight:600;
+      letter-spacing:.16em;text-transform:uppercase;
+      padding:0 34px;cursor:pointer;
+      min-height:100%;
+      transition:background .12s ease,color .12s ease;
+    }
+    #muni-vp .mvp-submit:hover{background:var(--paper);color:var(--ink);}
+    #muni-vp .mvp-submit:focus-visible{outline:2px solid var(--ink);outline-offset:-4px;}
+    #muni-vp .mvp-submit:disabled{cursor:not-allowed;background:#bdbdbd;color:#fff;}
+
+    /* ------------------------- toolbar -------------------------- */
+    #muni-vp .mvp-toolbar{
+      display:flex;align-items:center;justify-content:space-between;
+      flex-wrap:wrap;gap:12px;
+      padding:12px 24px;border-bottom:1px solid var(--ink);
+      min-height:54px;
+    }
+    #muni-vp .mvp-status{
+      font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+      color:var(--ink);
+    }
+    #muni-vp .mvp-status .mvp-dim{color:var(--muted);}
+    #muni-vp .mvp-download{
+      border:1px solid var(--ink);background:var(--paper);color:var(--ink);
+      font-family:var(--mono);font-size:12px;font-weight:600;
+      letter-spacing:.14em;text-transform:uppercase;
+      padding:9px 18px;cursor:pointer;
+      transition:background .12s ease,color .12s ease;
+    }
+    #muni-vp .mvp-download:hover{background:var(--ink);color:var(--paper);}
+    #muni-vp .mvp-download:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+    #muni-vp .mvp-download:disabled{opacity:.35;cursor:not-allowed;background:var(--paper);color:var(--ink);}
+
+    /* --------------------------- table -------------------------- */
+    #muni-vp .mvp-tablewrap{overflow-x:auto;}
+    #muni-vp table{
+      width:100%;border-collapse:collapse;font-size:13px;
+      min-width:1080px;
+    }
+    #muni-vp thead th{
+      text-align:left;vertical-align:bottom;
+      font-family:var(--mono);font-size:10px;font-weight:700;
+      letter-spacing:.14em;text-transform:uppercase;
+      padding:10px 14px;border-bottom:2px solid var(--ink);
+      white-space:nowrap;background:var(--paper);
+    }
+    #muni-vp tbody td{
+      padding:11px 14px;border-bottom:1px solid #d8d8d8;
+      vertical-align:top;
+    }
+    #muni-vp tbody tr:nth-child(even){background:var(--zebra);}
+    #muni-vp tbody tr:hover{background:var(--hover);}
+    #muni-vp td.mvp-c-rok,#muni-vp th.mvp-c-rok{
+      font-family:var(--mono);white-space:nowrap;text-align:right;
+    }
+    #muni-vp td.mvp-c-doi,#muni-vp th.mvp-c-doi{font-family:var(--mono);font-size:12px;min-width:210px;}
+    #muni-vp td.mvp-c-issn,#muni-vp th.mvp-c-issn{font-family:var(--mono);white-space:nowrap;}
+    #muni-vp td.mvp-c-orcid{font-family:var(--mono);font-size:12px;line-height:1.7;white-space:nowrap;}
+    #muni-vp td.mvp-c-citace,#muni-vp th.mvp-c-citace{
+      font-family:var(--mono);text-align:right;white-space:nowrap;font-weight:600;
+    }
+    #muni-vp td.mvp-c-casopis{min-width:160px;color:#333;}
+    #muni-vp td.mvp-c-nazev{font-weight:500;min-width:240px;}
+    #muni-vp td.mvp-c-autori{color:#333;min-width:160px;}
+    #muni-vp a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;word-break:break-word;}
+    #muni-vp a:hover{background:var(--ink);color:var(--paper);text-decoration:none;}
+
+    /* --------------------------- states ------------------------- */
+    #muni-vp .mvp-msg{
+      padding:40px 24px;text-align:center;color:var(--muted);
+      font-size:14px;
+    }
+    #muni-vp .mvp-msg.mvp-err{color:var(--ink);}
+    #muni-vp .mvp-msg .mvp-msg-lead{
+      font-family:var(--mono);font-size:12px;letter-spacing:.16em;
+      text-transform:uppercase;color:var(--ink);margin-bottom:8px;
+    }
+    #muni-vp .mvp-spinner{
+      display:inline-block;width:14px;height:14px;
+      border:2px solid var(--ink);border-top-color:transparent;
+      border-radius:50%;vertical-align:-2px;margin-right:8px;
+      animation:mvp-spin .7s linear infinite;
+    }
+    @keyframes mvp-spin{to{transform:rotate(360deg);}}
+
+    /* --------------------------- footer ------------------------- */
+    #muni-vp .mvp-foot{
+      padding:12px 24px;border-top:1px solid var(--ink);
+      font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+      color:var(--muted);display:flex;justify-content:space-between;
+      flex-wrap:wrap;gap:8px;
+    }
+
+    /* --------------------------- responsive --------------------- */
+    @media (max-width:560px){
+      #muni-vp .mvp-submit{flex:1 1 100%;border-left:0;border-top:1px solid var(--ink);padding:14px;min-height:auto;}
+      #muni-vp .mvp-field{flex:1 1 100%;}
+    }
+    @media (prefers-reduced-motion:reduce){
+      #muni-vp .mvp-spinner{animation:none;}
+      #muni-vp .mvp-submit,#muni-vp .mvp-download{transition:none;}
+    }
+  </style>
+
+  <!-- ===================== MARKUP ===================== -->
+  <div class="mvp-head">
+    <div class="mvp-titlebox">
+      <div class="mvp-eyebrow">CrossRef · funding metadata</div>
+      <div class="mvp-title">Výstupy projektu</div>
+    </div>
+  </div>
+
+  <p class="mvp-intro">
+    Zadejte <b>kód projektu</b> (award number) a vyhledejte publikace, které ho uvádějí
+    v dedikaci. Data čerpáme z databáze CrossRef. Výsledky lze stáhnout do CSV.
+  </p>
+
+  <div class="mvp-form">
+    <div class="mvp-field">
+      <label class="mvp-label" for="mvp-code">Kód projektu</label>
+      <input type="text" id="mvp-code" autocomplete="off" spellcheck="false"
+             placeholder="např. LX22NPO5101" aria-describedby="mvp-status">
+    </div>
+    <button class="mvp-submit" id="mvp-search" type="button">Vyhledat</button>
+  </div>
+
+  <div class="mvp-toolbar">
+    <div class="mvp-status" id="mvp-status">
+      <span class="mvp-dim">Zatím nebylo vyhledáno.</span>
+    </div>
+    <button class="mvp-download" id="mvp-download" type="button" disabled>Stáhnout CSV</button>
+  </div>
+
+  <div id="mvp-results">
+    <div class="mvp-msg">
+      <div class="mvp-msg-lead">Připraveno</div>
+      Výsledky se zobrazí zde.
+    </div>
+  </div>
+
+  <div class="mvp-foot">
+    <span>Zdroj dat: api.crossref.org</span>
+    <span>Filtr: award.number</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.getElementById('muni-vp');
+  if(!root || root.dataset.init) return;          // ochrana proti dvojí inicializaci
+  root.dataset.init = "1";
+
+  var COLUMNS = ["zdroj","typ","nazev","autori","orcid","rok","casopis","issn",
+                 "citace","doi","url","repozitar_vydavatel","licence","poznamka"];
+  // Sloupce zobrazené v tabulce (bez "zdroj" a "poznamka"); CSV nese vše z COLUMNS.
+  var DISPLAY_COLUMNS = COLUMNS.filter(function(c){
+    return c !== "zdroj" && c !== "poznamka";
+  });
+  var HEADERS_CZ = {
+    zdroj:"Zdroj", typ:"Typ", nazev:"Název", autori:"Autoři", orcid:"ORCID",
+    rok:"Rok", casopis:"Časopis/sborník", issn:"ISSN", citace:"Citace",
+    doi:"DOI", url:"URL", repozitar_vydavatel:"Vydavatel", licence:"Licence",
+    poznamka:"Poznámka"
+  };
+  // Kontaktní e-mail pro tzv. "polite pool" CrossRef (nepovinné, ale doporučené).
+  // Vyplňte svůj pracovní e-mail, např. "tojsemja@tojemujemail.cz".
+  var CONTACT_EMAIL = "";
+
+  var ROWS_PER_PAGE = 100;     // velikost stránky CrossRef cursoru
+  var MAX_RECORDS   = 2000;    // pojistka proti běhu naprázdno
+
+  var $code     = document.getElementById('mvp-code');
+  var $search   = document.getElementById('mvp-search');
+  var $status   = document.getElementById('mvp-status');
+  var $download = document.getElementById('mvp-download');
+  var $results  = document.getElementById('mvp-results');
+
+  var currentRecords = [];
+  var currentCode = "";
+
+  // ------------------------- helpers -------------------------
+  function setStatus(html){ $status.innerHTML = html; }
+
+  function escapeHtml(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  function renderMessage(lead, body, isErr){
+    $results.innerHTML =
+      '<div class="mvp-msg'+(isErr?' mvp-err':'')+'">'+
+        (lead?'<div class="mvp-msg-lead">'+escapeHtml(lead)+'</div>':'')+
+        escapeHtml(body)+
+      '</div>';
+  }
+
+  // -------------------- mapování CrossRef --------------------
+  function mapItem(item){
+    var authors = (item.author || []).map(function(a){
+      return ((a.family||"")+" "+(a.given||"")).trim();
+    }).filter(Boolean).join("; ");
+
+    var year = "";
+    try { year = String(item.issued["date-parts"][0][0]); } catch(e){ year = ""; }
+
+    var title = (item.title && item.title[0]) ? item.title[0] : "";
+
+    var orcid = (item.author || []).map(function(a){ return a.ORCID || ""; })
+                  .filter(Boolean).join("; ");
+
+    var casopis = (item["container-title"] && item["container-title"][0])
+                  ? item["container-title"][0] : "";
+
+    var issn = (item.ISSN || []).join("; ");
+
+    var citace = (typeof item["is-referenced-by-count"] === "number")
+                 ? String(item["is-referenced-by-count"]) : "";
+
+    var licence = "";
+    if(item.license && item.license.length){
+      var uniq = [];
+      item.license.forEach(function(l){
+        var u = l && l.URL ? l.URL : "";
+        if(u && uniq.indexOf(u) < 0){ uniq.push(u); }
+      });
+      licence = uniq.join("; ");
+    }
+
+    return {
+      zdroj: "CrossRef",
+      typ: item.type || "publikace",
+      nazev: title,
+      autori: authors,
+      orcid: orcid,
+      rok: year,
+      casopis: casopis,
+      issn: issn,
+      citace: citace,
+      doi: (item.DOI || "").toLowerCase(),
+      url: item.URL || "",
+      repozitar_vydavatel: item.publisher || "",
+      licence: licence,
+      poznamka: "award.number match"
+    };
+  }
+
+  // duplicity podle DOI (záznamy bez DOI se ponechávají)
+  function deduplicate(records){
+    var seen = {}, result = [];
+    records.forEach(function(rec){
+      var key = rec.doi;
+      if(key && seen[key]){ return; }
+      if(key){ seen[key] = true; }
+      result.push(rec);
+    });
+    return result;
+  }
+
+  // ----------------------- CrossRef API ----------------------
+  function fetchAll(code, onProgress){
+    var collected = [];
+    var cursor = "*";
+
+    function step(){
+      var url = "https://api.crossref.org/works"
+        + "?filter=award.number:" + encodeURIComponent(code)
+        + "&rows=" + ROWS_PER_PAGE
+        + "&select=DOI,title,author,issued,type,publisher,URL,"
+        + "container-title,ISSN,is-referenced-by-count,license"
+        + "&cursor=" + encodeURIComponent(cursor)
+        + (CONTACT_EMAIL ? "&mailto=" + encodeURIComponent(CONTACT_EMAIL) : "");
+
+      return fetch(url, { headers:{ "Accept":"application/json" } })
+        .then(function(r){
+          if(!r.ok){ throw new Error("HTTP " + r.status); }
+          return r.json();
+        })
+        .then(function(data){
+          var msg = (data && data.message) || {};
+          var items = msg.items || [];
+          collected = collected.concat(items);
+          if(onProgress){ onProgress(collected.length, msg["total-results"]); }
+
+          cursor = msg["next-cursor"];
+          var more = items.length > 0 && cursor && collected.length < MAX_RECORDS;
+          return more ? step() : collected;
+        });
+    }
+    return step();
+  }
+
+  // --------------------------- render ------------------------
+  function renderTable(records){
+    if(!records.length){
+      renderMessage("Žádné výsledky",
+        "Pro kód "+currentCode+" nebyly v CrossRef nalezeny žádné publikace. "+
+        "Záleží na tom, zda vydavatel uvedl kód projektu do funding metadat.");
+      return;
+    }
+
+    var thead = "<thead><tr>" + DISPLAY_COLUMNS.map(function(c){
+      var cls = "mvp-c-"+c;
+      return '<th class="'+cls+'">'+escapeHtml(HEADERS_CZ[c])+'</th>';
+    }).join("") + "</tr></thead>";
+
+    var tbody = "<tbody>" + records.map(function(rec){
+      return "<tr>" + DISPLAY_COLUMNS.map(function(c){
+        var v = rec[c] == null ? "" : String(rec[c]);
+        var cls = "mvp-c-"+c;
+        if(c === "doi" && v){
+          return '<td class="'+cls+'"><a href="https://doi.org/'+encodeURIComponent(v)+
+                 '" target="_blank" rel="noopener">'+escapeHtml(v)+'</a></td>';
+        }
+        if(c === "url" && v){
+          return '<td class="'+cls+'"><a href="'+escapeHtml(v)+
+                 '" target="_blank" rel="noopener">odkaz</a></td>';
+        }
+        if(c === "orcid" && v){
+          var ol = v.split("; ").map(function(u){
+            var id = u.replace(/^https?:\/\/orcid\.org\//i,"");
+            return '<a href="'+escapeHtml(u)+'" target="_blank" rel="noopener">'+
+                   escapeHtml(id)+'</a>';
+          }).join("<br>");
+          return '<td class="'+cls+'">'+ol+'</td>';
+        }
+        if(c === "licence" && v){
+          var ll = v.split("; ").map(function(u){
+            return '<a href="'+escapeHtml(u)+'" target="_blank" rel="noopener">licence</a>';
+          }).join("<br>");
+          return '<td class="'+cls+'">'+ll+'</td>';
+        }
+        return '<td class="'+cls+'">'+escapeHtml(v)+'</td>';
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+
+    $results.innerHTML = '<div class="mvp-tablewrap"><table>'+thead+tbody+'</table></div>';
+  }
+
+  // ----------------------- CSV ke stažení --------------------
+  function toCsv(records){
+    function cell(v){
+      var s = (v == null) ? "" : String(v);
+      if(/[",\n;]/.test(s)){ s = '"' + s.replace(/"/g,'""') + '"'; }
+      return s;
+    }
+    var lines = [ COLUMNS.join(",") ];
+    records.forEach(function(rec){
+      lines.push(COLUMNS.map(function(c){ return cell(rec[c]); }).join(","));
+    });
+    return "\uFEFF" + lines.join("\r\n");   // BOM => správná diakritika v Excelu
+  }
+
+  function downloadCsv(){
+    if(!currentRecords.length) return;
+    var blob = new Blob([toCsv(currentRecords)], {type:"text/csv;charset=utf-8;"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "vystupy_projektu_" + (currentCode || "export") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // --------------------------- search ------------------------
+  function runSearch(){
+    var code = ($code.value || "").trim();
+    if(!code){
+      setStatus('<span class="mvp-dim">Zadejte kód projektu.</span>');
+      $code.focus();
+      return;
+    }
+
+    currentCode = code;
+    currentRecords = [];
+    $download.disabled = true;
+    $search.disabled = true;
+
+    setStatus('<span class="mvp-spinner"></span>Vyhledávám…');
+    renderMessage("Vyhledávám", "Stahuji záznamy z CrossRef pro kód " + code + " …");
+
+    fetchAll(code, function(loaded, total){
+      setStatus('<span class="mvp-spinner"></span>Načteno '+loaded+
+                (total!=null ? ' z '+total : '')+' …');
+    })
+    .then(function(items){
+      var records = deduplicate(items.map(mapItem));
+      records.sort(function(a,b){
+        if(a.rok !== b.rok){ return (b.rok || "").localeCompare(a.rok || ""); }
+        return (a.nazev || "").localeCompare(b.nazev || "", "cs");
+      });
+      currentRecords = records;
+      renderTable(records);
+
+      if(records.length){
+        $download.disabled = false;
+        setStatus('<b>'+records.length+'</b> unikátních záznamů '+
+                  '<span class="mvp-dim">· kód '+escapeHtml(code)+'</span>');
+      }else{
+        setStatus('<span class="mvp-dim">0 záznamů · kód '+escapeHtml(code)+'</span>');
+      }
+    })
+    .catch(function(err){
+      renderMessage("Chyba",
+        "Dotaz na CrossRef se nezdařil ("+err.message+"). "+
+        "Zkuste to prosím znovu za chvíli.", true);
+      setStatus('<span class="mvp-dim">Vyhledávání selhalo.</span>');
+    })
+    .then(function(){ $search.disabled = false; });
+  }
+
+  // -------------------------- events -------------------------
+  $search.addEventListener("click", runSearch);
+  $code.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); runSearch(); }
+  });
+  $download.addEventListener("click", downloadCsv);
+})();
+</script>
+
+</body>
+</html>
