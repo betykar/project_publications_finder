@@ -9,9 +9,7 @@ build step and no dependencies.
 
 ## Usage
 
-Open `index.html` in a browser, or visit the hosted version:
-
-<!-- https://YOUR-USERNAME.github.io/YOUR-REPO/ -->
+Open `index.html` in a browser, or visit the hosted version: https://betykar.github.io/project_publications_finder/
 
 Published via GitHub Pages from the `main` branch. Pages serves over HTTPS,
 which CrossRef requires to route requests to its faster "polite pool".
